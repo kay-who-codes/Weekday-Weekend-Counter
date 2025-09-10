@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📆 Weekday Weekend Counter</title>
+    <style>
+        :root {
+            --bg-color: #131313;
+            --text-color: #FFFFFF;
+            --text-secondary: #E0E0E0;
+            --primary-accent: #3f81ff;
+            --secondary-accent: #b751ff;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --shadow: rgba(63, 129, 255, 0.1);
+            --gradient: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--text-secondary);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
+                        0 0 0 1px var(--border-color);
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient);
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="date"], input[type="number"] {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            color: var(--text-color);
+            font-size: 16px;
+            transition: var(--transition);
+            min-height: 56px;
+        }
+
+        input[type="date"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 4px rgba(63, 129, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        input[type="date"]:hover, input[type="number"]:hover {
+            border-color: var(--primary-accent);
+            box-shadow: 0 8px 25px rgba(63, 129, 255, 0.15);
+        }
+
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .results-section {
+            margin-top: 40px;
+            padding: 32px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .result-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(63, 129, 255, 0.2);
+        }
+
+        .result-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 2;
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+        }
+
+        .total-days {
+            border: 2px solid var(--primary-accent);
+            background: rgba(63, 129, 255, 0.1);
+        }
+
+        .error {
+            background: rgba(255, 99, 99, 0.1);
+            border: 1px solid rgba(255, 99, 99, 0.3);
+            color: #ff6363;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .loading .result-number {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            body {
+                padding: 16px;
+            }
+
+            .calculator-card {
+                padding: 24px;
+                border-radius: 20px;
+            }
+
+            .date-inputs {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .result-card {
+                padding: 20px;
+            }
+
+            .result-number {
+                font-size: 2rem;
+            }
+
+            header {
+                margin-bottom: 32px;
+                padding: 20px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator-card {
+                padding: 20px;
+                margin: 0 -4px;
+            }
+
+            input[type="date"], input[type="number"] {
+                padding: 14px 16px;
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-accent);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Weekday Weekend Counter</h1>
+            <p class="subtitle">Calculate weekdays and weekend days between dates</p>
+        </header>
+
+        <main>
+            <section class="calculator-card">
+                <div class="date-inputs">
+                    <div class="input-group">
+                        <label for="startDate">Start Date</label>
+                        <div class="input-wrapper">
+                            <input type="date" id="startDate" name="startDate">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="endDate">End Date</label>
+                        <div class="input-wrapper">
+                            <input type="date" id="endDate" name="endDate">
+                        </div>
+                    </div>
+                </div>
+
+                <section class="results-section">
+                    <div class="results-grid">
+                        <div class="result-card total-days">
+                            <div class="result-number" id="totalDays">0</div>
+                            <div class="result-label">Total Days</div>
+                        </div>
+
+                        <div class="result-card">
+                            <div class="result-number" id="weekdays">0</div>
+                            <div class="result-label">Weekdays</div>
+                        </div>
+
+                        <div class="result-card">
+                            <div class="result-number" id="weekends">0</div>
+                            <div class="result-label">Weekend Days</div>
+                        </div>
+                    </div>
+
+                    <div id="errorMessage"></div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        class WeekdayCalculator {
+            constructor() {
+                this.startDateInput = document.getElementById('startDate');
+                this.endDateInput = document.getElementById('endDate');
+                this.totalDaysEl = document.getElementById('totalDays');
+                this.weekdaysEl = document.getElementById('weekdays');
+                this.weekendsEl = document.getElementById('weekends');
+                this.errorMessageEl = document.getElementById('errorMessage');
+
+                this.init();
+            }
+
+            init() {
+                this.setInitialDates();
+                this.bindEvents();
+                this.calculate();
+            }
+
+            setInitialDates() {
+                const today = new Date();
+                const currentDate = this.formatDate(today);
+                
+                // Set start date to current date
+                this.startDateInput.value = currentDate;
+                
+                // Set end date to one month ahead
+                const nextMonth = new Date(today);
+                nextMonth.setMonth(today.getMonth() + 1);
+                this.endDateInput.value = this.formatDate(nextMonth);
+            }
+
+            formatDate(date) {
+                return date.toISOString().split('T')[0];
+            }
+
+            bindEvents() {
+                this.startDateInput.addEventListener('input', () => this.calculate());
+                this.endDateInput.addEventListener('input', () => this.calculate());
+                this.startDateInput.addEventListener('change', () => this.calculate());
+                this.endDateInput.addEventListener('change', () => this.calculate());
+            }
+
+            calculate() {
+                this.clearError();
+                
+                const startDate = new Date(this.startDateInput.value);
+                const endDate = new Date(this.endDateInput.value);
+
+                if (!this.startDateInput.value || !this.endDateInput.value) {
+                    this.resetResults();
+                    return;
+                }
+
+                if (startDate >= endDate) {
+                    this.showError('End date must be after start date');
+                    this.resetResults();
+                    return;
+                }
+
+                const results = this.calculateDays(startDate, endDate);
+                this.updateResults(results);
+            }
+
+            calculateDays(startDate, endDate) {
+                let weekdays = 0;
+                let weekends = 0;
+                let totalDays = 0;
+
+                // Create new date objects to avoid modifying originals
+                const currentDate = new Date(startDate);
+                const end = new Date(endDate);
+
+                while (currentDate < end) {
+                    const dayOfWeek = currentDate.getDay();
+                    
+                    if (dayOfWeek === 0 || dayOfWeek === 6) {
+                        weekends++;
+                    } else {
+                        weekdays++;
+                    }
+                    
+                    totalDays++;
+                    currentDate.setDate(currentDate.getDate() + 1);
+                }
+
+                return { totalDays, weekdays, weekends };
+            }
+
+            updateResults(results) {
+                this.animateNumber(this.totalDaysEl, results.totalDays);
+                this.animateNumber(this.weekdaysEl, results.weekdays);
+                this.animateNumber(this.weekendsEl, results.weekends);
+            }
+
+            animateNumber(element, targetValue) {
+                const startValue = parseInt(element.textContent) || 0;
+                const duration = 300;
+                const startTime = performance.now();
+
+                const animate = (currentTime) => {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    // Easing function
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+                    const currentValue = Math.round(startValue + (targetValue - startValue) * easeOut);
+                    
+                    element.textContent = currentValue;
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+
+                requestAnimationFrame(animate);
+            }
+
+            resetResults() {
+                this.totalDaysEl.textContent = '0';
+                this.weekdaysEl.textContent = '0';
+                this.weekendsEl.textContent = '0';
+            }
+
+            showError(message) {
+                this.errorMessageEl.innerHTML = `<div class="error">${message}</div>`;
+            }
+
+            clearError() {
+                this.errorMessageEl.innerHTML = '';
+            }
+        }
+
+        // Initialize the calculator when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new WeekdayCalculator();
+        });
+
+        // Add smooth scroll behavior for better UX
+        document.documentElement.style.scrollBehavior = 'smooth';
+    </script>
+</body>
+</html>
